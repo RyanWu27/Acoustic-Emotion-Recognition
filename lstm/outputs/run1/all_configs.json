@@ -1,0 +1,79 @@
+[
+  {
+    "config": 0,
+    "hidden_size": 64,
+    "num_layers": 1,
+    "lr": 0.001,
+    "dropout": 0.0,
+    "batch_size": 32,
+    "epochs": 64,
+    "best_val_macro_f1": 0.5064729001867531,
+    "model_file": "model_0.pt"
+  },
+  {
+    "config": 1,
+    "hidden_size": 32,
+    "num_layers": 1,
+    "lr": 0.001,
+    "dropout": 0.0,
+    "batch_size": 32,
+    "epochs": 63,
+    "best_val_macro_f1": 0.3247008217289206,
+    "model_file": "model_1.pt"
+  },
+  {
+    "config": 2,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "lr": 0.001,
+    "dropout": 0.0,
+    "batch_size": 32,
+    "epochs": 50,
+    "best_val_macro_f1": 0.4844278447512578,
+    "model_file": "model_2.pt"
+  },
+  {
+    "config": 3,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "lr": 0.001,
+    "dropout": 0.0,
+    "batch_size": 32,
+    "epochs": 14,
+    "best_val_macro_f1": 0.1602434981089951,
+    "model_file": "model_3.pt"
+  },
+  {
+    "config": 4,
+    "hidden_size": 64,
+    "num_layers": 1,
+    "lr": 0.0003,
+    "dropout": 0.0,
+    "batch_size": 32,
+    "epochs": 22,
+    "best_val_macro_f1": 0.1675943106101991,
+    "model_file": "model_4.pt"
+  },
+  {
+    "config": 5,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "lr": 0.001,
+    "dropout": 0.3,
+    "batch_size": 32,
+    "epochs": 81,
+    "best_val_macro_f1": 0.5205485575057702,
+    "model_file": "model_5.pt"
+  },
+  {
+    "config": 6,
+    "hidden_size": 64,
+    "num_layers": 1,
+    "lr": 0.001,
+    "dropout": 0.0,
+    "batch_size": 64,
+    "epochs": 82,
+    "best_val_macro_f1": 0.4925584048914675,
+    "model_file": "model_6.pt"
+  }
+]

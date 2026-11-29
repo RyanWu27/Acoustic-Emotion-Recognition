@@ -1,0 +1,41 @@
+run: run2
+model file: model_3.pt
+config: {'config': 3, 'hidden_size': 64, 'num_layers': 2, 'lr': 0.001, 'dropout': 0.5, 'batch_size': 32, 'epochs': 123, 'best_val_macro_f1': 0.5398550655740093, 'model_file': 'model_3.pt'}
+best val macro F1: 0.5399
+test accuracy: 0.4935
+test macro F1: 0.5016
+
+per-class precision / recall / F1:
+  ANG: 0.8651 / 0.5561 / 0.6770
+  DIS: 0.5267 / 0.3520 / 0.4220
+  FEA: 0.3379 / 0.5000 / 0.4033
+  HAP: 0.5465 / 0.4796 / 0.5109
+  NEU: 0.4923 / 0.5749 / 0.5304
+  SAD: 0.4292 / 0.5102 / 0.4662
+
+confusion matrix (row = true, column = predicted):
+     ANG  DIS  FEA  HAP  NEU  SAD
+ANG  109   14   27   30   13    3
+DIS   12   69   38   16   22   39
+FEA    2   10   98   21   14   51
+HAP    3   16   49   94   23   11
+NEU    0   13   23    6   96   29
+SAD    0    9   55    5   27  100
+
+correct example: 1002_IEO_FEA_HI
+  true: FEA   predicted: FEA
+  ANG: 0.00
+  DIS: 0.00
+  FEA: 0.98
+  HAP: 0.01
+  NEU: 0.00
+  SAD: 0.01
+
+wrong example: 1002_DFA_ANG_XX
+  true: ANG   predicted: FEA
+  ANG: 0.14
+  DIS: 0.15
+  FEA: 0.45
+  HAP: 0.24
+  NEU: 0.00
+  SAD: 0.02
