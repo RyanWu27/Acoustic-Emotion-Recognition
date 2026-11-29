@@ -6,7 +6,7 @@ import os
 from sklearn.svm import SVC
 
 from evaluation.metrics import evaluate_classification
-from models.svm_input import load_svm_data
+from svm.svm_input import load_svm_data
 
 
 def get_candidate_configs():
@@ -82,7 +82,7 @@ def _prediction_records(filenames, predictions):
 
 def run_svm_experiment(
     data_dir="data",
-    output_path="results/svm_results.json",
+    output_path="svm/outputs/svm_results.json",
     svm_data=None,
 ):
     """运行 SVM tuning，并将 validation/test 结果保存为 JSON。
