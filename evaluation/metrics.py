@@ -11,6 +11,7 @@ from sklearn.metrics import (
 )
 
 
+# 固定六类及其顺序，确保所有实验使用相同的 label order。
 LABEL_IDS = (0, 1, 2, 3, 4, 5)
 LABEL_NAMES = ("ANG", "DIS", "FEA", "HAP", "NEU", "SAD")
 
@@ -22,9 +23,11 @@ def evaluate_classification(y_true, y_pred):
     返回值是可以保存为 JSON 的字典。
     """
 
+    # 转换为 NumPy 一维数组，便于统一进行 shape 和 label 检查。
     true_array = np.asarray(y_true)
     pred_array = np.asarray(y_pred)
 
+    # 先检查输入格式，避免后续 sklearn metrics 得到不清楚的错误。
     if true_array.ndim != 1 or pred_array.ndim != 1:
         raise ValueError("y_true and y_pred must be one-dimensional")
     if len(true_array) == 0:
@@ -32,6 +35,7 @@ def evaluate_classification(y_true, y_pred):
     if len(true_array) != len(pred_array):
         raise ValueError("y_true and y_pred must have the same length")
 
+    # 检查真实标签和预测标签是否都属于项目规定的六个 class IDs。
     allowed_labels = set(LABEL_IDS)
     observed_labels = set(true_array.tolist()) | set(pred_array.tolist())
     invalid_labels = observed_labels - allowed_labels
@@ -41,6 +45,7 @@ def evaluate_classification(y_true, y_pred):
             f"expected one of {list(LABEL_IDS)}"
         )
 
+    # 计算 per-class metrics；固定六类，未出现预测的类别使用 0，保持指标结构一致。
     precision, recall, f1, support = precision_recall_fscore_support(
         true_array,
         pred_array,
@@ -49,6 +54,7 @@ def evaluate_classification(y_true, y_pred):
     )
     matrix = confusion_matrix(true_array, pred_array, labels=list(LABEL_IDS))
 
+    # 按共享的 label order 整理每个类别的指标，方便不同模型直接比较。
     per_class = {}
 
     for index in range(len(LABEL_NAMES)):
