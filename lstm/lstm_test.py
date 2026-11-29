@@ -3,9 +3,9 @@ import json
 import pandas as pd
 import torch
 from torch.utils.data import DataLoader
-from lstm_train_and_validate import (OUT_DIR, EMOTIONS, device, test_ds, collate_fn,
+from lstm.lstm_train_and_validate import (OUT_DIR, EMOTIONS, device, test_ds, collate_fn,
                                      EmotionLSTM, evaluate)
-from metrics import evaluate_classification
+from evaluation.metrics import evaluate_classification
 
 # 想测试哪一次运行就写它的文件夹名，比如 "run1"；None 表示自动用最新的一次
 RUN_NAME = "run2"
