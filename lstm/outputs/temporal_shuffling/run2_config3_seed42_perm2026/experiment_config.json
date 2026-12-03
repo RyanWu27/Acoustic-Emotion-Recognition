@@ -1,0 +1,23 @@
+{
+  "experiment": "temporal_shuffling",
+  "reference": "run2/model_3.pt",
+  "hidden_size": 64,
+  "num_layers": 2,
+  "lr": 0.001,
+  "dropout": 0.5,
+  "batch_size": 32,
+  "training_seed": 42,
+  "permutation_seed": 2026,
+  "max_epochs": 200,
+  "patience": 20,
+  "label_order": [
+    "ANG",
+    "DIS",
+    "FEA",
+    "HAP",
+    "NEU",
+    "SAD"
+  ],
+  "frame_order": "fixed per-recording permutation",
+  "best_val_macro_f1": 0.5115005879318445
+}
