@@ -154,7 +154,7 @@ Tuning was done in three sweeps (`lstm/outputs/run1`–`run3`, see `tuning_resul
 
 Two configurations (2 layers without dropout, and lr 3e-4) never learned: their validation macro-F1 stayed near 0.16, and early stopping ended them after 14 and 22 epochs. Adding dropout between the two LSTM layers was the change that helped most.
 
-The reported test results use the **run2** model (2 layers, hidden 64, dropout 0.5), which reached its best validation macro-F1 at epoch 103. The later run3 sweep found slightly higher validation scores (0.551 with hidden 96 and dropout 0.6), but those models were not evaluated on the test set.
+Our **final model is run2's best configuration** (2 layers, hidden 64, dropout 0.5), which reached its best validation macro-F1 (0.540) at epoch 103. The test evaluation, the temporal shuffling experiment and the model comparison all use this model. The run3 sweep is reported for completeness. Its best configuration (hidden 96, dropout 0.6) scored about one point higher on validation (0.551), a gap that a single training seed cannot reliably separate from noise. The run3 models were not evaluated on the test set.
 
 | Loss | Validation macro-F1 |
 |---|---|
@@ -234,7 +234,7 @@ Notes:
 
 - **Single seed and split.** All results come from one training seed and one actor split, so small differences between models may not be reliable.
 - **No silence handling.** Leading and trailing silence and non-speech frames are kept. Removing them might help, especially the LSTM.
-- **Simple model selection.** The LSTM was tuned over a small, manual grid. The test model (run2) is not the configuration with the highest validation score found later (run3).
+- **Small tuning grid.** The LSTM was tuned over a small, manual grid with one seed per configuration. A configuration from run3 scored about one point higher on validation than our final model, so a larger search over several seeds might find a somewhat better LSTM.
 - **Feature ablation not done.** The planned feature group ablation (removing groups of eGeMAPS features to measure their contribution) was not completed.
 - **Acted data.** See [Ethical Considerations](#ethical-considerations).
 
