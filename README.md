@@ -236,9 +236,11 @@ Notes:
 
 | Member | Contribution |
 |---|---|
-| Peiqi Zuo | Data download and organization, eGeMAPS feature extraction with openSMILE, exploratory data analysis, actor-wise data split |
+| Peiqi (Harris) Zuo | Running the LSTM experiments and tuning the LSTM hyperparameters |
 | Mingxuan Wu | SVM baseline on utterance-level features, model evaluation and metrics |
 | Yiyun He | LSTM model, training, debugging and hyperparameter tuning, temporal shuffling experiment |
+
+All three members wrote the final report together.
 
 ## References
 
