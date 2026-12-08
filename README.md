@@ -232,11 +232,7 @@ Notes:
 
 ## Limitations
 
-- **Single seed and split.** All results come from one training seed and one actor split, so small differences between models may not be reliable.
-- **No silence handling.** Leading and trailing silence and non-speech frames are kept. Removing them might help, especially the LSTM.
-- **Small tuning grid.** The LSTM was tuned over a small, manual grid with one seed per configuration. A configuration from run3 scored about one point higher on validation than our final model, so a larger search over several seeds might find a somewhat better LSTM.
 - **Feature ablation not done.** The planned feature group ablation (removing groups of eGeMAPS features to measure their contribution) was not completed.
-- **Acted data.** See [Ethical Considerations](#ethical-considerations).
 
 ## Authors
 
