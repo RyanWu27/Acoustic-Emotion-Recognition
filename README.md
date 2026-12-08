@@ -94,9 +94,7 @@ data/
 
 ### LSTM (main model)
 
-```
-recording ──openSMILE──▶ [n_frames × 25] ──▶ 2-layer LSTM (hidden 64) ──▶ final hidden state ──▶ Linear(64 → 6) ──▶ emotion
-```
+![LSTM architecture: 25-dimensional frame features feed a 2-layer LSTM; the final state of layer 2 goes through a linear layer to six emotion scores](figures/lstm_architecture.svg)
 
 The model reads the normalized 25-dimensional feature vectors one frame at a time, in the order they occur in the recording. After the last real frame, the final hidden state of the top LSTM layer summarizes the whole recording and a linear layer maps it to scores for the six emotions. The highest score is the prediction. Padded frames are never read, because batches are packed with `pack_padded_sequence`.
 
