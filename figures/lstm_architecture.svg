@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1210" height="560" viewBox="0 0 1210 560" font-family="Helvetica, Arial, sans-serif" fill="#1F2933">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4A5563"/>
+    </marker>
+  </defs>
+
+  <rect width="1210" height="560" fill="#FFFFFF"/>
+
+  <!-- Row labels -->
+  <g font-size="15">
+    <text x="24" y="134" font-weight="bold">LSTM layer 2</text>
+    <text x="24" y="155" font-size="13" fill="#52606D">hidden 64 · 33,280 params</text>
+
+    <text x="24" y="214" font-size="13" fill="#52606D" font-style="italic">dropout 0.5</text>
+
+    <text x="24" y="274" font-weight="bold">LSTM layer 1</text>
+    <text x="24" y="295" font-size="13" fill="#52606D">hidden 64 · 23,296 params</text>
+
+    <text x="24" y="414" font-weight="bold">Frame features</text>
+    <text x="24" y="435" font-size="13" fill="#52606D">25 eGeMAPS LLDs every 10 ms</text>
+    <text x="24" y="454" font-size="13" fill="#52606D">normalized with training stats</text>
+  </g>
+
+  <!-- Input frames -->
+  <g stroke="#5B6B7F" stroke-width="1.5" fill="#EEF2F7">
+    <rect x="287" y="390" width="36" height="80" rx="3"/>
+    <rect x="407" y="390" width="36" height="80" rx="3"/>
+    <rect x="647" y="390" width="36" height="80" rx="3"/>
+  </g>
+  <g stroke="#B6C2D0" stroke-width="1">
+    <path d="M287 400h36M287 410h36M287 420h36M287 430h36M287 440h36M287 450h36M287 460h36"/>
+    <path d="M407 400h36M407 410h36M407 420h36M407 430h36M407 440h36M407 450h36M407 460h36"/>
+    <path d="M647 400h36M647 410h36M647 420h36M647 430h36M647 440h36M647 450h36M647 460h36"/>
+  </g>
+  <g font-size="14" text-anchor="middle">
+    <text x="305" y="494">t = 1</text>
+    <text x="425" y="494">t = 2</text>
+    <text x="545" y="434" font-size="22">⋯</text>
+    <text x="665" y="494">t = T</text>
+  </g>
+
+  <!-- LSTM cells -->
+  <g stroke-width="1.5">
+    <g fill="#DCEBFA" stroke="#2F6DB5">
+      <rect x="263" y="250" width="84" height="60" rx="8"/>
+      <rect x="383" y="250" width="84" height="60" rx="8"/>
+      <rect x="623" y="250" width="84" height="60" rx="8"/>
+    </g>
+    <g fill="#C3DBF5" stroke="#2F6DB5">
+      <rect x="263" y="110" width="84" height="60" rx="8"/>
+      <rect x="383" y="110" width="84" height="60" rx="8"/>
+      <rect x="623" y="110" width="84" height="60" rx="8"/>
+    </g>
+  </g>
+  <g font-size="15" font-weight="bold" text-anchor="middle" fill="#1B4F8A">
+    <text x="305" y="285">LSTM</text>
+    <text x="425" y="285">LSTM</text>
+    <text x="665" y="285">LSTM</text>
+    <text x="305" y="145">LSTM</text>
+    <text x="425" y="145">LSTM</text>
+    <text x="665" y="145">LSTM</text>
+  </g>
+  <g font-size="22" text-anchor="middle" fill="#4A5563">
+    <text x="545" y="287">⋯</text>
+    <text x="545" y="147">⋯</text>
+  </g>
+
+  <!-- Recurrent connections -->
+  <g stroke="#4A5563" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M347 280H381"/>
+    <path d="M467 280H524"/>
+    <path d="M566 280H621"/>
+    <path d="M347 140H381"/>
+    <path d="M467 140H524"/>
+    <path d="M566 140H621"/>
+  </g>
+  <g font-size="12" fill="#52606D" text-anchor="middle">
+    <text x="364" y="272">h, c</text>
+    <text x="364" y="132">h, c</text>
+  </g>
+
+  <!-- Frame to layer 1 -->
+  <g stroke="#4A5563" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M305 388V313"/>
+    <path d="M425 388V313"/>
+    <path d="M665 388V313"/>
+  </g>
+  <!-- Layer 1 to layer 2, with dropout -->
+  <g stroke="#4A5563" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#arrow)">
+    <path d="M305 248V173"/>
+    <path d="M425 248V173"/>
+    <path d="M665 248V173"/>
+  </g>
+
+  <!-- Final hidden state -->
+  <path d="M707 140H757" stroke="#4A5563" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="760" y="105" width="130" height="70" rx="8" fill="#F1F3F6" stroke="#5B6B7F" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <text x="825" y="133" font-size="15" font-weight="bold">h<tspan font-size="11" dy="4">T</tspan></text>
+    <text x="825" y="156" font-size="13" fill="#52606D">final state, 64-dim</text>
+  </g>
+
+  <!-- Linear layer -->
+  <path d="M890 140H927" stroke="#4A5563" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="930" y="105" width="110" height="70" rx="8" fill="#FDEBD3" stroke="#C77A1A" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <text x="985" y="130" font-size="15" font-weight="bold" fill="#8A4F0B">Linear</text>
+    <text x="985" y="149" font-size="13">64 → 6</text>
+    <text x="985" y="166" font-size="12" fill="#52606D">390 params</text>
+  </g>
+
+  <!-- Output -->
+  <path d="M1040 140H1077" stroke="#4A5563" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="1080" y="50" width="110" height="200" rx="8" fill="#E5F4E8" stroke="#2E8B57" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <text x="1135" y="74" font-size="14" font-weight="bold" fill="#1E6B41">6 scores</text>
+    <g font-size="13">
+      <text x="1135" y="100">Anger</text>
+      <text x="1135" y="120">Disgust</text>
+      <text x="1135" y="140">Fear</text>
+      <text x="1135" y="160">Happy</text>
+      <text x="1135" y="180">Neutral</text>
+      <text x="1135" y="200">Sad</text>
+    </g>
+    <text x="1135" y="234" font-size="12" fill="#52606D">argmax → emotion</text>
+  </g>
+
+  <!-- Footnotes -->
+  <g font-size="13" fill="#52606D">
+    <text x="24" y="526">Each recording has its own length T (about 127–500 frames). Padded frames in a batch are skipped (pack_padded_sequence),</text>
+    <text x="24" y="545">so h<tspan font-size="10" dy="3">T</tspan><tspan dy="-3"> is the state after the recording's real last frame. Only the final state of layer 2 is used for classification. Total: 56,966 parameters.</tspan></text>
+  </g>
+</svg>
