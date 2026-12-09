@@ -107,6 +107,8 @@ We chose an LSTM because recordings have different lengths (about 127–500 fram
 | Linear (64 → 6) | 390 |
 | **Total** | **56,966** |
 
+For an LSTM with input size `I` and hidden size `H`, the four gates each have input weights, hidden-state weights and biases. The parameter count is `4HI + 4H² + 8H`: `4 × 64 × 25 + 4 × 64 × 64 + 8 × 64 = 23,296` for layer 1, and `4 × 64 × 64 + 4 × 64 × 64 + 8 × 64 = 33,280` for layer 2. The linear layer has `64 × 6 + 6 = 390` weights and biases. The total is therefore `23,296 + 33,280 + 390 = 56,966` trainable parameters.
+
 Dropout 0.5 is applied between the two LSTM layers. Implementation: `lstm/lstm_train_and_validate.py` (`EmotionLSTM`).
 
 ### SVM (baseline)
@@ -124,41 +126,46 @@ The first recording is a high-intensity fear portrayal, and the model is confide
 
 ## Training
 
-All models are trained on the 63 training actors only. Hyperparameters are chosen by **validation macro-F1** on the 14 validation actors, and the test set is evaluated only once, with the selected model.
+All models are trained on the 63 training actors only. Hyperparameters are chosen by **validation macro-F1** on the 14 validation actors. The reported final metrics come from the saved final evaluation outputs on the held-out test set.
 
 ### LSTM
 
-- Loss: cross-entropy. Optimizer: Adam. Batch size 32.
-- Early stopping: at most 200 epochs. Training stops when validation macro-F1 has not improved for 20 epochs, and the checkpoint with the best validation macro-F1 is kept.
+- Loss: cross-entropy. Optimizer: Adam. Training and validation batch size 32; test evaluation batch size 64.
+- Early stopping: the final LSTM training uses at most 200 epochs. Training stops when validation macro-F1 has not improved for 20 epochs, and the checkpoint with the best validation macro-F1 is kept. The patience used for run1 is not directly preserved in the available Git history.
 - Seed 42 for all random number generators.
 
-Tuning was done in three sweeps (`lstm/outputs/run1`–`run3`, see `tuning_results.csv` in each), changing one setting at a time (configurations repeated across sweeps are listed once):
+Tuning was done in three sweeps (`lstm/outputs/run1`–`run3`; see `tuning_results.csv` in each). The table lists each unique configuration; exact repeats use the last training record.
 
-| Sweep | Hidden | Layers | LR | Dropout | Best val macro-F1 |
-|---|---:|---:|---:|---:|---:|
-| run1 | 64 | 1 | 1e-3 | 0.0 | 0.506 |
-| run1 | 32 | 1 | 1e-3 | 0.0 | 0.325 |
-| run1 | 128 | 1 | 1e-3 | 0.0 | 0.484 |
-| run1 | 64 | 2 | 1e-3 | 0.0 | 0.160 |
-| run1 | 64 | 1 | 3e-4 | 0.0 | 0.168 |
-| run1 | 64 | 2 | 1e-3 | 0.3 | 0.521 |
-| run2 | 64 | 2 | 1e-3 | 0.5 | **0.540** ← final model |
-| run2 | 128 | 2 | 1e-3 | 0.5 | 0.509 |
-| run3 | 64 | 2 | 1e-3 | 0.6 | 0.544 |
-| run3 | 64 | 2 | 1e-3 | 0.7 | 0.519 |
-| run3 | 96 | 2 | 1e-3 | 0.6 | 0.551 |
-| run3 | 128 | 2 | 1e-3 | 0.7 | 0.535 |
-| run3 | 64 | 2 | 2e-3 | 0.5 | 0.523 |
+| Last run | Hidden | Layers | LR | Dropout | Batch size | Epochs | Best val macro-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| run2 (repeat) | 64 | 1 | 1e-3 | 0.0 | 32 | 74 | 0.506 |
+| run1 | 32 | 1 | 1e-3 | 0.0 | 32 | 63 | 0.325 |
+| run1 | 128 | 1 | 1e-3 | 0.0 | 32 | 50 | 0.484 |
+| run1 | 64 | 1 | 3e-4 | 0.0 | 32 | 22 | 0.168 |
+| run1 | 64 | 1 | 1e-3 | 0.0 | 64 | 82 | 0.493 |
+| run2 (repeat) | 64 | 2 | 1e-3 | 0.0 | 32 | 24 | 0.160 |
+| run2 (repeat) | 64 | 2 | 1e-3 | 0.3 | 32 | 91 | 0.521 |
+| run2 | 64 | 2 | 1e-3 | 0.5 | 32 | 123 | **0.540** ← final model |
+| run2 | 128 | 2 | 1e-3 | 0.5 | 32 | 67 | 0.509 |
+| run3 | 64 | 2 | 1e-3 | 0.6 | 32 | 95 | 0.544 |
+| run3 | 64 | 2 | 1e-3 | 0.7 | 32 | 87 | 0.519 |
+| run3 | 96 | 2 | 1e-3 | 0.6 | 32 | 89 | 0.551 |
+| run3 | 128 | 2 | 1e-3 | 0.7 | 32 | 74 | 0.535 |
+| run3 | 64 | 2 | 2e-3 | 0.5 | 32 | 100 | 0.523 |
 
-Two configurations (2 layers without dropout, and lr 3e-4) never learned: their validation macro-F1 stayed near 0.16, and early stopping ended them after 14 and 22 epochs. Adding dropout between the two LSTM layers was the change that helped most.
+Run2 repeated three run1 configurations: 64/1/0.001/dropout 0 with batch 32, 64/2/0.001/dropout 0, and 64/2/0.001/dropout 0.3. Each ran 10 more epochs in run2, while its best validation macro-F1 stayed exactly the same. The `lr=0.0003` configuration appears only in run1 and was not retested in run2. The run1 patience value is not directly preserved in the available Git history; run2 and run3 use patience 20.
 
-Our **final model is run2's best configuration** (2 layers, hidden 64, dropout 0.5), which reached its best validation macro-F1 (0.540) at epoch 103. The test evaluation, the temporal shuffling experiment and the model comparison all use this model. The run3 sweep is reported for completeness. Its best configuration (hidden 96, dropout 0.6) scored about one point higher on validation (0.551), a gap that a single training seed cannot reliably separate from noise. The run3 models were not evaluated on the test set.
+As a post-hoc stability check, the highest five-consecutive-epoch validation macro-F1 averages were 0.532681 for run2/config 3, 0.531735 for run3/config 2, and 0.530691 for run3/config 0. These averages were not the historical checkpoint-selection criterion; the training code selected the highest single-epoch validation macro-F1.
+
+In run1, two configurations (2 layers without dropout, and lr 3e-4) performed poorly: their validation macro-F1 stayed near 0.16, and early stopping ended them after 14 and 22 epochs. Adding dropout was associated with better validation results in these sweeps, but the experiments do not isolate a causal effect.
+
+Our **final model is run2's best configuration** (2 layers, hidden 64, dropout 0.5), whose checkpoint `lstm/outputs/run2/model_3.pt` was selected at epoch 103 after reaching the best validation macro-F1 (0.540). The test evaluation uses this checkpoint. The temporal shuffling experiment trains a separate model from scratch using the same configuration, training seed 42, and a fixed per-recording permutation seed 2026. The run3 sweep is reported for completeness. Its best configuration (hidden 96, dropout 0.6) scored about one point higher on validation (0.551), a gap that a single training seed cannot reliably separate from noise. The run3 models were not evaluated on the test set.
 
 | Loss | Validation macro-F1 |
 |---|---|
 | ![LSTM loss curve](lstm/outputs/run2/loss_curve.png) | ![LSTM validation macro-F1](lstm/outputs/run2/f1_curve.png) |
 
-At the selected epoch, training loss is 0.45 and validation loss is 1.76. Validation loss rises long before validation macro-F1 stops improving, so the model overfits the training speakers. Dropout reduces this effect but does not remove it.
+At the selected epoch, training loss is 0.45 and validation loss is 1.76. Validation loss rises long before validation macro-F1 stops improving, so the model overfits the training speakers.
 
 ### SVM
 
@@ -178,7 +185,7 @@ Test set: 14 unseen actors, 1,147 recordings.
 | LSTM (frames in order) | 0.493 | 0.502 |
 | LSTM (frames shuffled) | 0.485 | 0.484 |
 
-Chance level for six balanced classes is about 0.17. Per-class F1 on the test set:
+For six balanced classes, uniform-random chance accuracy is 1/6 ≈ 0.167. Chance Macro-F1 is not a universal fixed number: it depends on the true and predicted class distributions; under a balanced uniform-random classifier its expected value is also roughly 0.167. Per-class F1 on the test set:
 
 | Model | ANG | DIS | FEA | HAP | NEU | SAD |
 |---|---:|---:|---:|---:|---:|---:|
@@ -188,16 +195,20 @@ Chance level for six balanced classes is about 0.17. Per-class F1 on the test se
 
 ![Test macro-F1 comparison](comparison/outputs/macro_f1_comparison.png)
 
+![Test accuracy comparison](comparison/outputs/accuracy_comparison.png)
+
 ![Confusion matrices](comparison/outputs/confusion_matrix_comparison.png)
+
+The confusion matrices use rows for true labels and columns for predicted labels, in the fixed order ANG, DIS, FEA, HAP, NEU, SAD.
 
 **What the results show:**
 
 - **Acoustic features alone carry substantial emotional information.** All three models reach about three times chance level on speakers they have never heard, without any access to the words.
 - **The LSTM does not beat the SVM.** The frame-level LSTM is 0.9 points of macro-F1 below the SVM on utterance-level statistics. With 63 training speakers, a simple linear model on well-designed summary features is a strong baseline.
-- **Frame order helps only a little.** Shuffling the frames lowers the LSTM's test macro-F1 by 1.8 points (0.502 → 0.484) and its validation macro-F1 by 2.8 points (0.540 → 0.512). Most of what the LSTM uses is therefore the distribution of acoustic values in the recording, not how they change over time.
-- **Anger is the easiest emotion** for every model (F1 ≈ 0.68–0.69). **Disgust and fear are the hardest.** The ordered LSTM over-predicts fear: it labels 192 recordings of other emotions as fear (precision 0.34), mostly sad (55), happy (49) and disgust (38). Fear and sad are confused in both directions (51 and 55 recordings).
+- **Frame order may help in this setup.** Shuffling the frames lowers the LSTM's test macro-F1 from 0.502 to 0.484 and its validation macro-F1 from 0.540 to 0.512. However, this comparison uses one ordered run, one shuffled training run and one permutation seed, so it is evidence under this protocol rather than a definitive causal conclusion.
+- **Anger is the easiest emotion** for every model (F1 ≈ 0.68–0.69). Class difficulty is not identical across models: disgust is low for all three models, fear is low for SVM and ordered LSTM, while shuffled LSTM has its lowest F1 on disgust and happy. The ordered LSTM over-predicts fear: it labels 192 recordings of other emotions as fear (precision 0.34), mostly sad (55), happy (49) and disgust (38). Fear and sad are confused in both directions (51 and 55 recordings).
 
-These differences come from a single training seed and one speaker split, and they are small: one point of accuracy is about 11 test recordings. They should be read as trends, not as significant differences.
+These differences come from a single training seed and one speaker split, and they are small: one point of accuracy is about 11 test recordings. No statistical significance testing was performed, so the results should be read as observed trends rather than statistically significant differences.
 
 ## How to Run
 
@@ -225,7 +236,7 @@ Notes:
 ## Ethical Considerations
 
 - **Acted labels.** CREMA-D contains actors portraying emotions on request. The labels describe the intended portrayal, not anyone's actual feelings, and acted emotion can be more stereotyped than natural speech. Performance here says little about recognizing real, spontaneous emotion.
-- **Representativeness.** How people express emotion depends on individual habits, culture and language. A model trained on 91 English-speaking actors may learn their particular style and work worse, or unfairly, for other groups.
+- **Representativeness.** How people express emotion depends on individual habits, culture and language. The dataset has 91 actors, but the fixed split trains on 63 actors and uses 14 validation and 14 test actors. A model trained on these actors may learn their particular style and work worse, or unfairly, for other groups.
 - **Privacy and misuse.** Inferring emotions from voice without informed consent intrudes on privacy and can lead to unfair treatment. The EU AI Act (Article 5(1)(f)) generally prohibits AI systems that infer emotions in workplaces and educational institutions, except for medical or safety reasons. This model is for academic research and comparison only, and its predictions should not be used to monitor, evaluate or make decisions about people.
 
 ## Limitations
@@ -236,9 +247,9 @@ Notes:
 
 | Member | Contribution |
 |---|---|
-| Peiqi (Harris) Zuo | Running the LSTM experiments and tuning the LSTM hyperparameters |
-| Mingxuan Wu | SVM baseline on utterance-level features, model evaluation and metrics |
-| Yiyun He | LSTM model, training, debugging and hyperparameter tuning, temporal shuffling experiment |
+| Peiqi (Harris) Zuo | LSTM experiments, hyperparameter tuning, validation performance analysis, and model configuration comparison |
+| Mingxuan Wu | Shared evaluation pipeline and metrics; SVM baseline implementation and hyperparameter tuning; temporal shuffling experiment; model comparison and result visualization |
+| Yiyun He | Data preprocessing and acoustic feature extraction; LSTM model implementation; LSTM training and debugging; LSTM hyperparameter tuning |
 
 All three members wrote the final report together.
 
